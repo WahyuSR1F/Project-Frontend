@@ -1,12 +1,13 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { productService } from '@/services/productService'
 import Navbar from '@/components/layout/Navbar'
 import Notification from '@/components/ui/Notification'
 
-export default function AddProductPage() {
+function AddProductPage() {
   const router = useRouter()
   const [categories, setCategories] = useState([])
   const [notification, setNotification] = useState(null)
@@ -245,3 +246,5 @@ export default function AddProductPage() {
     </>
   )
 }
+
+export default dynamic(() => Promise.resolve(AddProductPage), { ssr: false })

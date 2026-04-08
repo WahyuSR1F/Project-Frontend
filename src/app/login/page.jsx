@@ -1,10 +1,11 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter()
   const { login, isAuthenticated } = useAuth()
 
@@ -14,11 +15,8 @@ export default function LoginPage() {
   const [serverError, setServerError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
-  // Sudah login → ke /products
   useEffect(() => {
-    if (isAuthenticated) {
-      router.replace('/products')
-    }
+    if (isAuthenticated) router.replace('/products')
   }, [isAuthenticated, router])
 
   const validate = () => {
@@ -31,23 +29,18 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setServerError('')
-
     const validationErrors = validate()
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors)
       return
     }
-
     setErrors({})
     setIsLoading(true)
-
     try {
       await login(email, password)
       router.replace('/products')
     } catch (err) {
-      setServerError(
-        err.response?.data?.message || 'Login failed. Check your credentials.'
-      )
+      setServerError(err.response?.data?.message || 'Login failed. Check your credentials.')
     } finally {
       setIsLoading(false)
     }
@@ -56,20 +49,14 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <div className="w-full max-w-md">
-
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Platzi Store</h1>
           <p className="text-gray-500 mt-2">Sign in to your account</p>
         </div>
-
         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-
-            {/* Email */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Email
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
               <input
                 type="email"
                 value={email}
@@ -79,16 +66,10 @@ export default function LoginPage() {
                   errors.email ? 'border-red-400' : 'border-gray-300'
                 }`}
               />
-              {errors.email && (
-                <p className="mt-1 text-xs text-red-500">{errors.email}</p>
-              )}
+              {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
             </div>
-
-            {/* Password */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Password
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
               <input
                 type="password"
                 value={password}
@@ -98,18 +79,13 @@ export default function LoginPage() {
                   errors.password ? 'border-red-400' : 'border-gray-300'
                 }`}
               />
-              {errors.password && (
-                <p className="mt-1 text-xs text-red-500">{errors.password}</p>
-              )}
+              {errors.password && <p className="mt-1 text-xs text-red-500">{errors.password}</p>}
             </div>
-
-            {/* Server error */}
             {serverError && (
               <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-lg">
                 {serverError}
               </div>
             )}
-
             <button
               type="submit"
               disabled={isLoading}
@@ -117,9 +93,7 @@ export default function LoginPage() {
             >
               {isLoading ? 'Signing in...' : 'Sign In'}
             </button>
-
           </form>
-
           <p className="text-xs text-gray-400 text-center mt-6">
             Demo: john@mail.com / changeme
           </p>
@@ -128,3 +102,7 @@ export default function LoginPage() {
     </div>
   )
 }
+
+const LoginPage = dynamic(() => Promise.resolve(LoginForm), { ssr: false })
+
+export default LoginPage

@@ -1,12 +1,13 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useProducts } from '@/hooks/useProducts'
 import ProductCard from '@/components/ui/ProductCard'
 import SearchBar from '@/components/ui/SearchBar'
 import Pagination from '@/components/ui/Pagination'
 import Navbar from '@/components/layout/Navbar'
 
-export default function ProductsPage() {
+ function ProductsPage() {
   const {
     products,
     loading,
@@ -74,3 +75,5 @@ export default function ProductsPage() {
     </>
   )
 }
+
+export default dynamic(() => Promise.resolve(ProductsPage), { ssr: false })
